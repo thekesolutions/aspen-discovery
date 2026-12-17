@@ -195,4 +195,9 @@ class EmbeddedSearchSetting extends DataObject {
 		}
 		return $validationResults;
 	}
+
+	public static function getCatalogUrl(Library $library): string {
+		global $configArray;
+		return !empty($library->baseUrl) ? $library->baseUrl : $configArray['Site']['url'];
+	}
 }

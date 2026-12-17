@@ -45,6 +45,18 @@ class Admin_EmbeddedSearchSettings extends ObjectEditor {
 		return 'id';
 	}
 
+	function getAdditionalObjectActions(?DataObject $existingObject): array {
+		if (empty($existingObject?->id)) {
+			return [];
+		}
+		return [
+			[
+				'text' => 'Get Snippet',
+				'url' => '/Admin/EmbeddedSearchSnippet?id=' . $existingObject->id,
+			],
+		];
+	}
+
 	function getBreadcrumbs(): array {
 		$breadcrumbs = [];
 		$breadcrumbs[] = new Breadcrumb('/Admin/Home', 'Administration Home');
