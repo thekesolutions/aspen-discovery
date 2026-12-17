@@ -124,6 +124,20 @@ function getUpdates26_12_00(): array {
 				'repairThemeFontFiles',
 			],
 		], //repair_theme_font_files
+		'captcha_settings' => [
+			'title' => 'Captcha Settings',
+			'description' => 'Add settings for captcha provider keys',
+			'continueOnError' => false,
+			'sql' => [
+				"CREATE TABLE IF NOT EXISTS captcha_settings (
+					id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+					name VARCHAR(50) NOT NULL UNIQUE,
+					provider VARCHAR(25) NOT NULL,
+					siteKey VARCHAR(255) NOT NULL,
+					secretKey VARCHAR(500) NOT NULL
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
+			],
+		], //captcha_settings
 
 		//tomas
 
