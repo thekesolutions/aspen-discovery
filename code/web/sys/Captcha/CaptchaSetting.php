@@ -4,7 +4,7 @@ require_once ROOT_DIR . '/sys/Captcha/CaptchaProviderFactory.php';
 
 /**
  * Credentials for one captcha provider. A row holds no information about where it is used: features choose
- * a row by id, so one row can serve several features
+ * a row by id (for example EmbeddedSearchSetting::captchaSettingId), so one row can serve several features
  * and libraries can use different rows of the same provider.
  */
 class CaptchaSetting extends DataObject {
@@ -64,6 +64,56 @@ class CaptchaSetting extends DataObject {
 				'maxLength' => 255,
 				'required' => true,
 				'hideInLists' => true,
+			],
+			'usedBy' => [
+				'property' => 'usedBy',
+				'type' => 'label',
+				'label' => 'Used By',
+				'description' => 'Aspen features that use these settings',
+				'storeDb' => false,
+				'hideInLists' => true,
+				'note' => 'Used by the embedded search bar. Captcha for forms is still configured in reCAPTCHA Settings.',
+			],
+		];
+	}
+
+	public function __get($name) {
+		if ($name == 'usedBy') {
+			return $this->getUsageDescriptions();
+		}
+		return parent::__get($name);
+	}
+
+	/**
+	 * @return string[]
+	 */
+	public function getUsageDescriptions(): array {
+		$usage = [];
+		if (empty($this->id)) {
+			return $usage;
+		}
+		require_once ROOT_DIR . '/sys/EmbeddedSearch/EmbeddedSearchSetting.php';
+		$embeddedSearchSetting = new EmbeddedSearchSetting();
+		$embeddedSearchSetting->captchaSettingId = $this->id;
+		$embeddedSearchSetting->find();
+		while ($embeddedSearchSetting->fetch()) {
+			$usage[] = translate([
+				'text' => 'Embedded Search Settings: %1%',
+				1 => $embeddedSearchSetting->name,
+				'isAdminFacing' => true,
+			]);
+		}
+		return $usage;
+	}
+
+	public function getLinkedObjectStructure(): array {
+		return [
+			[
+				'object' => 'EmbeddedSearchSetting',
+				'class' => ROOT_DIR . '/sys/EmbeddedSearch/EmbeddedSearchSetting.php',
+				'linkingProperty' => 'captchaSettingId',
+				'objectName' => 'Embedded Search Setting',
+				'objectNamePlural' => 'Embedded Search Settings',
 			],
 		];
 	}

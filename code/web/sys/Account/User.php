@@ -4560,6 +4560,8 @@ class User extends DataObject {
 		$sections['searching']->addAction($searchSettingAction, [
 			'Administer All Search Settings',
 		]);
+		$sections['searching']->addAction(new AdminAction('Embedded Search Settings', 'Define the search bar partner websites embed to send searches to Aspen.', '/Admin/EmbeddedSearchSettings'), 'Administer Embedded Search Settings');
+		$sections['searching']->addAction(new AdminAction('Embedded Search Usage', 'View daily counts of searches from embedded search bars and how they were verified.', '/Admin/EmbeddedSearchUsage'), 'Administer Embedded Search Settings');
 
 		$sections['cataloging'] = new AdminSection('Catalog / Grouped Works');
 		$groupedWorkAction = new AdminAction('Grouped Work Display', 'Define information about what is displayed for Grouped Works in search results and full record displays.', '/Admin/GroupedWorkDisplay');

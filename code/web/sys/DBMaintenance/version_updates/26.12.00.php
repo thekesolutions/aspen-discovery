@@ -138,6 +138,38 @@ function getUpdates26_12_00(): array {
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
 			],
 		], //captcha_settings
+		'embedded_search_settings' => [
+			'title' => 'Embedded Search Settings',
+			'description' => 'Add settings for the search bar partner websites embed',
+			'continueOnError' => false,
+			'sql' => [
+				"CREATE TABLE IF NOT EXISTS embedded_search_settings (
+					id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+					name VARCHAR(50) NOT NULL UNIQUE,
+					captchaSettingId INT(11) NOT NULL DEFAULT -1,
+					allowedHostnames TEXT
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
+				"CREATE TABLE IF NOT EXISTS embedded_search_usage (
+					id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+					libraryId INT(11) NOT NULL,
+					year INT(4) NOT NULL,
+					month INT(2) NOT NULL,
+					day INT(2) NOT NULL,
+					hostname VARCHAR(255) NOT NULL DEFAULT '',
+					provider VARCHAR(25) NOT NULL,
+					outcome VARCHAR(25) NOT NULL,
+					count INT(11) NOT NULL DEFAULT 0,
+					UNIQUE KEY usage_key (libraryId, year, month, day, hostname, provider, outcome)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
+				"ALTER TABLE library ADD COLUMN IF NOT EXISTS embeddedSearchSettingId INT(11) DEFAULT -1",
+				"INSERT IGNORE INTO permissions (sectionName, name, requiredModule, weight, description) VALUES ('Searching', 'Administer Embedded Search Settings', '', 10, 'Allows the user to define the search bar partner websites embed and view how its searches were verified.')",
+				"INSERT IGNORE INTO role_permissions (roleId, permissionId)
+					SELECT rp.roleId, (SELECT id FROM permissions WHERE name = 'Administer Embedded Search Settings')
+					FROM role_permissions rp
+					INNER JOIN permissions p ON rp.permissionId = p.id
+					WHERE p.name = 'Administer All Search Settings'",
+			],
+		], //embedded_search_settings
 
 		//tomas
 

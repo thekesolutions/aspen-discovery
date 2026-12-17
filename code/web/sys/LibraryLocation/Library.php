@@ -566,6 +566,8 @@ class Library extends DataObject {
 	public $AspenPWASettingId;
 	public $firebaseSettingId;
 
+	public $embeddedSearchSettingId;
+
 	/** @var Holiday[] */
 	private $_holidays;
 	/** @var LibrarySideLoadScope[] */
