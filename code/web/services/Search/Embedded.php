@@ -17,26 +17,32 @@ class Search_Embedded extends Action {
 		$setting = EmbeddedSearchSetting::getSettingsForLibrary($library);
 		$captchaSetting = $setting == null ? null : CaptchaSetting::getSettingsById($setting->captchaSettingId);
 		$provider = $captchaSetting?->getProvider();
+		$resultsUrl = $this->getResultsUrl();
 		if ($provider != null) {
 			$verifier = new EmbeddedSearchVerifier($setting, $provider);
 			$token = $_POST[$provider->getResponseFieldName()] ?? '';
 			$verification = $verifier->verify(is_string($token) ? $token : '', (string)IPAddress::getClientIP(), $_SERVER['HTTP_ORIGIN'] ?? null);
 			EmbeddedSearchUsage::record($library->libraryId, $verification['hostname'], $captchaSetting->provider, $verification['outcome']);
+			$signer = $setting->getLinkSigner();
+			if ($signer != null && $verification['outcome'] == EmbeddedSearchVerifier::PASSED) {
+				$resultsUrl = $signer->sign($resultsUrl, time());
+			}
 		}
 
-		header('Location: ' . $this->getResultsUrl(), true, 303);
+		header('Location: ' . $resultsUrl, true, 303);
 		die();
 	}
 
 	/**
-	 * The search bar searches the library catalog with its default index.
+	 * The search bar searches the library catalog with its default index. RFC 3986 encoding leaves the URL as
+	 * Cloudflare normalizes it, so a signature over it stays valid.
 	 */
 	private function getResultsUrl(): string {
 		$lookfor = $_REQUEST['lookfor'] ?? '';
 		return '/Union/Search?' . http_build_query([
 			'lookfor' => is_string($lookfor) ? mb_substr(trim($lookfor), 0, self::MAX_LOOKFOR_LENGTH) : '',
 			'searchSource' => 'local',
-		]);
+		], '', '&', PHP_QUERY_RFC3986);
 	}
 
 	function getBreadcrumbs(): array {

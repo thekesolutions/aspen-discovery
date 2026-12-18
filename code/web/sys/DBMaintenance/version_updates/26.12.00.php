@@ -170,6 +170,15 @@ function getUpdates26_12_00(): array {
 					WHERE p.name = 'Administer All Search Settings'",
 			],
 		], //embedded_search_settings
+		'embedded_search_signing' => [
+			'title' => 'Embedded Search Signing',
+			'description' => 'Add settings to sign the results link of verified embedded searches',
+			'continueOnError' => false,
+			'sql' => [
+				"ALTER TABLE embedded_search_settings ADD COLUMN IF NOT EXISTS signVerifiedSearches TINYINT(1) NOT NULL DEFAULT 0",
+				"ALTER TABLE embedded_search_settings ADD COLUMN IF NOT EXISTS signingSecret VARCHAR(500) NOT NULL DEFAULT ''",
+			],
+		], //embedded_search_signing
 
 		//tomas
 

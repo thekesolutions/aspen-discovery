@@ -13,8 +13,14 @@ class EmbeddedSearchSetting extends DataObject {
 	public $name;
 	public $captchaSettingId;
 	public $allowedHostnames;
+	public $signVerifiedSearches;
+	public $signingSecret;
 
 	private $_libraries;
+
+	function getEncryptedFieldNames(): array {
+		return ['signingSecret'];
+	}
 
 	static function getObjectStructure(string $context = ''): array {
 		$libraryList = Library::getLibraryList(!UserAccount::userHasPermission('Administer All Libraries'));
@@ -51,6 +57,24 @@ class EmbeddedSearchSetting extends DataObject {
 				'note' => 'One hostname per line, for example <code>www.library.example.org</code>. Use <code>*.example.org</code> to allow every subdomain. The same hostnames must also be allowed in the captcha provider.',
 				'hideInLists' => true,
 				'serverValidation' => 'validateAllowedHostnames',
+			],
+			'signVerifiedSearches' => [
+				'property' => 'signVerifiedSearches',
+				'type' => 'checkbox',
+				'label' => 'Sign Verified Searches',
+				'description' => 'Whether to add a signature to the results link of searches that passed the captcha, so the web application firewall can let them through without a challenge',
+				'note' => 'Requires a Cloudflare Pro plan or higher. Add a WAF custom rule that skips the challenge on /Union/Search when <code>is_timed_hmac_valid_v0("SIGNING_SECRET", http.request.uri, 300, http.request.timestamp.sec, 8, "s")</code> is true, using the same secret as below.',
+				'default' => 0,
+				'hideInLists' => true,
+				'serverValidation' => 'validateSigning',
+			],
+			'signingSecret' => [
+				'property' => 'signingSecret',
+				'type' => 'storedPassword',
+				'label' => 'Signing Secret',
+				'description' => 'The secret shared with the web application firewall to sign the results link',
+				'maxLength' => 255,
+				'hideInLists' => true,
 			],
 			'libraries' => [
 				'property' => 'libraries',
@@ -194,6 +218,30 @@ class EmbeddedSearchSetting extends DataObject {
 			}
 		}
 		return $validationResults;
+	}
+
+	/** @noinspection PhpUnused */
+	function validateSigning(): array {
+		$validationResults = [
+			'validatedOk' => true,
+			'errors' => [],
+		];
+		if ($this->signVerifiedSearches && empty($this->signingSecret)) {
+			$validationResults['validatedOk'] = false;
+			$validationResults['errors'][] = translate([
+				'text' => 'Enter a signing secret to sign verified searches.',
+				'isAdminFacing' => true,
+			]);
+		}
+		return $validationResults;
+	}
+
+	public function getLinkSigner(): ?SearchLinkSigner {
+		if (!$this->signVerifiedSearches || empty($this->signingSecret)) {
+			return null;
+		}
+		require_once ROOT_DIR . '/sys/EmbeddedSearch/SearchLinkSigner.php';
+		return new SearchLinkSigner($this->signingSecret);
 	}
 
 	public static function getCatalogUrl(Library $library): string {
