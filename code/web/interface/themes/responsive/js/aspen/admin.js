@@ -9,6 +9,17 @@ AspenDiscovery.Admin = (function () {
 	}
 
 	return {
+		generateSecret: function (propertyName) {
+			var bytes = new Uint8Array(32);
+			window.crypto.getRandomValues(bytes);
+			var secret = Array.prototype.map.call(bytes, function (byte) {
+				return ('0' + byte.toString(16)).slice(-2);
+			}).join('');
+			$('#' + propertyName + ', #' + propertyName + 'Repeat').val(secret);
+			$('#' + propertyName + 'Generated').val(secret);
+			$('#' + propertyName + 'GeneratedBlock').show();
+			return false;
+		},
 		showReindexNotes: function (id) {
 			AspenDiscovery.Account.ajaxLightbox("/Admin/AJAX?method=getReindexNotes&id=" + id, true);
 			return false;

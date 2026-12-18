@@ -27,3 +27,12 @@
         {if !empty($property.autocomplete)} autocomplete="{$property.autocomplete}"{/if}
     />
 {/if}
+{if !empty($property.generateButton)}
+    <button type="button" class="btn btn-default btn-sm" style="margin-top:0.5em" onclick="return AspenDiscovery.Admin.generateSecret('{$propName}');">{translate text="Generate" isAdminFacing=true}</button>
+    <div id="{$propName}GeneratedBlock" class="alert alert-warning" style="display:none; margin-top:0.5em">
+        <label for="{$propName}Generated">{translate text="Generated value" isAdminFacing=true}</label>
+        <input type="text" id="{$propName}Generated" class="form-control" readonly style="font-family:monospace">
+        <button type="button" class="btn btn-default btn-sm" style="margin-top:0.5em" onclick="navigator.clipboard.writeText(document.getElementById('{$propName}Generated').value);return false;"><i class="fas fa-copy" role="presentation"></i> {translate text="Copy" isAdminFacing=true}</button>
+        <div><small>{translate text="Copy this value now, it will not be shown again after saving." isAdminFacing=true}</small></div>
+    </div>
+{/if}

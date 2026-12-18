@@ -74,6 +74,7 @@ class EmbeddedSearchSetting extends DataObject {
 				'label' => 'Signing Secret',
 				'description' => 'The secret shared with the web application firewall to sign the results link',
 				'maxLength' => 255,
+				'generateButton' => true,
 				'hideInLists' => true,
 			],
 			'libraries' => [
